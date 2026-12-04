@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>루틴</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="루틴"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#6c5ce7"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--ac:#6c5ce7;--tx:#23233a;--mu:#80839a;--cd:rgba(255,255,255,.84)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--tx);min-height:100vh;padding-top:env(safe-area-inset-top)}
+#app{max-width:720px;margin:auto;padding:14px 14px calc(90px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.me{font-size:18px;cursor:pointer;background:var(--cd);padding:6px 14px;border-radius:20px}
+.fire{background:#fff3e0;color:#e65100;font-weight:700;padding:6px 12px;border-radius:20px;font-size:14px}
+.dn{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dn div{font-weight:700;font-size:17px;cursor:pointer;background:var(--cd);padding:8px 16px;border-radius:14px}
+.dn button{border:0;background:var(--cd);width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer}
+.card{background:var(--cd);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(60,60,120,.08)}
+h3{margin:0 0 10px;font-size:15px}small,.mu{color:var(--mu)}.mu{text-align:center;margin:14px 0}
+.bar{height:10px;background:#e4e4f2;border-radius:6px;overflow:hidden;margin-bottom:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a29bfe,var(--ac));transition:.3s}
+.grid{display:grid;grid-template-columns:minmax(90px,1.7fr) repeat(7,1fr);gap:6px;align-items:center}
+.wd{text-align:center;font-size:12px;color:var(--mu);padding:4px 0;border-radius:10px;cursor:pointer}.wd.sel{background:var(--ac);color:#fff}
+.hn{font-size:14px;font-weight:600;cursor:pointer;line-height:1.3}.hn small{display:block;font-weight:400}
+.c{aspect-ratio:1;width:100%;max-width:44px;margin:auto;border:2px solid #d5d5ea;background:#fff;border-radius:12px;font-size:18px;color:#fff;cursor:pointer;transition:.15s}
+.c.on{background:var(--ac);border-color:var(--ac)}.c:disabled{opacity:.35;cursor:default}
+.add,.pri{border:0;background:var(--ac);color:#fff;font-weight:700;border-radius:14px;padding:12px 16px;font-size:15px;cursor:pointer}.add{width:100%}
+.row{display:flex;gap:8px}input,textarea,select{font:inherit;border:1.5px solid #dcdcee;border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:var(--tx)}
+.td{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee;transition:.35s}.td.out{opacity:0;transform:translateX(40px)}
+.td .c{width:34px;flex:none}.td span{flex:1}.td em{font-size:11px;color:#e17055;font-style:normal}.td u{text-decoration:none;color:var(--mu);cursor:pointer;padding:6px}
+.ql{padding:8px 0;border-bottom:1px solid #eee}.ql p{margin:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chips button{border:2px solid transparent;background:#fff;border-radius:50%;width:42px;height:42px;font-size:22px;cursor:pointer}.chips button.s{border-color:var(--ac)}
+.sw{width:42px!important;height:42px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:rgba(255,255,255,.93);backdrop-filter:blur(12px);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px rgba(0,0,0,.08);z-index:5}
+nav button{border:0;background:none;font-size:11px;color:var(--mu);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}nav button b{font-size:22px;filter:grayscale(1);opacity:.6}
+nav button.on{color:var(--ac);font-weight:700}nav button.on b{filter:none;opacity:1}
+dialog{border:0;border-radius:22px;padding:18px;width:min(92vw,380px)}dialog::backdrop{background:rgba(0,0,0,.4)}dialog label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+@media(min-width:900px){#app{max-width:860px;margin-left:calc(50% - 360px);padding:30px 30px 40px}
+nav{top:0;bottom:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:18px;padding:30px 0}
+.c{max-width:52px}.grid{gap:10px}.hn{font-size:16px}}
+</style></head><body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<dialog id="dl"><h3 id="dt">습관</h3>
+<label>이름</label><input id="hname" maxlength="20">
+<label>아이콘</label><div class="chips" id="hem"></div>
+<label>알람 시간 (선택)</label><input id="htime" type="time">
+<div class="row" style="margin-top:14px"><button class="add" style="background:#e17055" id="hdel" onclick="delH()">삭제</button><button class="add" onclick="saveH()">저장</button></div>
+<button class="add" style="background:#aaa;margin-top:8px" onclick="dl.close()">닫기</button></dialog>
+<script>
+const $=s=>document.querySelector(s),K='routine_v1',DAYS='일월화수목금토';
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=JSON.parse(localStorage.getItem(K)||'null')||{habits:[{id:1,n:'물 마시기',e:'💧',t:'',c:today()},{id:2,n:'운동',e:'🏃',t:'',c:today()},{id:3,n:'독서',e:'📚',t:'',c:today()}],done:{},todos:[],quotes:{},me:{n:'나',e:'😊'},bg:'#eceeff',url:'',ts:0};
+let cur=today(),tab='home',editId=null,hemo='⭐',st='';
+const EM=['😊','😎','🐱','🐶','🦊','🐼','🌸','🔥','🚀','🌙'],HE=['💧','🏃','📚','🧘','🍎','💊','😴','✍️','🧹','🎵'];
+const BG=['#eceeff','#ffeef0','#e8f8f0','#fff6e0','linear-gradient(135deg,#a1c4fd,#c2e9fb)','linear-gradient(135deg,#fbc2eb,#a6c1ee)','linear-gradient(135deg,#ffecd2,#fcb69f)','linear-gradient(135deg,#2c3e50,#4ca1af)'];
+const TABS=[['home','🏠','습관'],['todo','✅','할 일'],['quote','✍️','한 줄'],['set','⚙️','설정']];
+function save(){S.ts=Date.now();localStorage.setItem(K,JSON.stringify(S));push()}
+function rate(d){const hs=S.habits.filter(h=>h.c<=d);if(!hs.length)return 0;const x=S.done[d]||[];return hs.filter(h=>x.includes(h.id)).length/hs.length}
+function streak(){let d=today(),n=0;if(rate(d)<.8)d=addD(d,-1);while(rate(d)>=.8&&n<3650){n++;d=addD(d,-1)}return n}
+function week(){const d=new Date(cur+'T00:00:00');const s=addD(cur,-d.getDay());return[...Array(7)].map((_,i)=>addD(s,i))}
+const av=z=>{const p=localStorage.getItem('routine_me');return p?`<img src="${p}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle">`:S.me.e};
+function go(t){tab=t;render()}function mv(n){cur=addD(cur,n);render()}
+function tg(k,id){const a=S.done[k]=S.done[k]||[],i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);navigator.vibrate&&navigator.vibrate(10);save();render()}
+const V={
+home(){const p=Math.round(rate(cur)*100),w=week();
+let g=`<div class="card"><div class="bar"><i style="width:${p}%"></i></div><small>${p}% 달성 ${p>=80?'🎉 오늘 완수!':'· 80% 이상이면 완수'}</small></div><div class="card grid"><div></div>`+
+w.map(k=>`<div class="wd ${k===cur?'sel':''}" onclick="cur='${k}';render()">${DAYS[new Date(k+'T00:00:00').getDay()]}<br>${+k.slice(8)}</div>`).join('');
+S.habits.forEach(h=>{g+=`<div class="hn" onclick="editH(${h.id})">${h.e} ${esc(h.n)}${h.t?`<small>⏰ ${h.t}</small>`:''}</div>`+
+w.map(k=>{const ok=k>=h.c&&k<=today(),on=(S.done[k]||[]).includes(h.id);return `<button class="c ${on?'on':''}" ${ok?'':'disabled'} onclick="tg('${k}',${h.id})">${on?'✓':''}</button>`}).join('')});
+return g+`</div><button class="add" onclick="editH()">＋ 습관 추가</button>`},
+todo(){const l=S.todos.filter(t=>t.d===cur||(cur===today()&&t.d<cur));
+return `<div class="card row"><input id="ti" placeholder="할 일 추가" onkeydown="event.key==='Enter'&&at()"><button class="pri" onclick="at()">추가</button></div><div class="card">`+
+(l.length?l.map(t=>`<div class="td"><button class="c" onclick="dt(${t.id},this)"></button><span>${esc(t.x)}</span>${t.d<cur?'<em>이월</em>':''}<u onclick="rt(${t.id})">✕</u></div>`).join(''):'<p class="mu">할 일이 없어요 ✨</p>')+'</div>'},
+quote(){const ks=Object.keys(S.quotes).filter(k=>S.quotes[k]&&k!==cur).sort().reverse();
+return `<div class="card"><h3>오늘의 한 줄 ✍️</h3><textarea rows="3" placeholder="명언, 가사, 오늘의 생각…" oninput="S.quotes[cur]=this.value;save()">${esc(S.quotes[cur]||'')}</textarea></div><div class="card"><h3>지난 기록</h3>`+
+(ks.map(k=>`<div class="ql"><small>${k}</small><p>${esc(S.quotes[k])}</p></div>`).join('')||'<p class="mu">아직 없어요</p>')+'</div>'},
+set(){return `<div class="card"><h3>프로필</h3><div style="text-align:center;font-size:56px;margin-bottom:8px">${av(90)}</div><input type="file" accept="image/*" onchange="upMe(this.files[0])"><button class="add" style="background:#aaa;margin:8px 0" onclick="localStorage.removeItem('routine_me');render()">사진 지우고 이모지 쓰기</button><div class="chips">${EM.map(e=>`<button class="${S.me.e===e?'s':''}" onclick="localStorage.removeItem('routine_me');S.me.e='${e}';save();render()">${e}</button>`).join('')}</div><input value="${esc(S.me.n)}" maxlength="12" onchange="S.me.n=this.value;save();render()"></div>
+<div class="card"><h3>배경</h3><div class="chips">${BG.map(b=>`<button class="sw" style="background:${b}" onclick="localStorage.removeItem('routine_bg');S.bg='${b}';save();render()"></button>`).join('')}</div>
+<input type="file" accept="image/*" onchange="up(this.files[0])"><button class="add" style="background:#aaa;margin-top:8px" onclick="localStorage.removeItem('routine_bg');render()">사진 배경 해제</button></div>
+<div class="card"><h3>알람</h3><button class="add" onclick="Notification.requestPermission().then(()=>alert('알림 권한: '+Notification.permission))">🔔 알림 허용하기</button><small>습관 알람은 앱이 열려 있을 때 울려요.</small></div>
+<div class="card"><h3>Google 시트 연동</h3><input placeholder="Apps Script 웹앱 URL" value="${esc(S.url)}" onchange="S.url=this.value.trim();save();pull()"><small>${esc(st)}</small></div>`}};
+function render(){
+const img=localStorage.getItem('routine_bg');
+document.body.style.background=img?`linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)),url(${img}) center/cover fixed`:S.bg;
+const d=new Date(cur+'T00:00:00');
+let h=`<header><div class="me" onclick="go('set')">${av(32)} <b>${esc(S.me.n)}</b></div><div class="fire">🔥 ${streak()}</div></header>`;
+if(tab!=='set')h+=`<div class="dn"><button onclick="mv(-1)">‹</button><div onclick="cur=today();render()">${cur.replace(/-/g,'.')} (${DAYS[d.getDay()]})${cur===today()?' · 오늘':''}</div><button onclick="mv(1)">›</button></div>`;
+$('#app').innerHTML=h+V[tab]();
+$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
+function at(){const v=$('#ti').value.trim();if(!v)return;S.todos.push({id:Date.now(),x:v,d:cur});save();render();$('#ti').focus()}
+function dt(id,b){b.classList.add('on');b.parentElement.classList.add('out');setTimeout(()=>{S.todos=S.todos.filter(t=>t.id!==id);save();render()},350)}
+function rt(id){S.todos=S.todos.filter(t=>t.id!==id);save();render()}
+function editH(id){editId=id||null;const h=S.habits.find(x=>x.id===id)||{n:'',e:'⭐',t:''};
+$('#dt').textContent=id?'습관 수정':'습관 추가';$('#hname').value=h.n;$('#htime').value=h.t;hemo=h.e;$('#hdel').style.display=id?'':'none';drawE();$('#dl').showModal()}
+function drawE(){$('#hem').innerHTML=HE.map(e=>`<button class="${e===hemo?'s':''}" onclick="hemo='${e}';drawE()">${e}</button>`).join('')}
+function saveH(){const n=$('#hname').value.trim();if(!n)return;
+if(editId){Object.assign(S.habits.find(x=>x.id===editId),{n,e:hemo,t:$('#htime').value})}else S.habits.push({id:Date.now(),n,e:hemo,t:$('#htime').value,c:cur});
+save();$('#dl').close();render()}
+function delH(){if(confirm('이 습관을 삭제할까요?')){S.habits=S.habits.filter(x=>x.id!==editId);save();$('#dl').close();render()}}
+function up(f){if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(1,1200/Math.max(i.width,i.height));c.width=i.width*m;c.height=i.height*m;c.getContext('2d').drawImage(i,0,0,c.width,c.height);try{localStorage.setItem('routine_bg',c.toDataURL('image/jpeg',.7))}catch(e){alert('사진이 너무 커요')}render()};i.src=r.result};r.readAsDataURL(f)}
+function upMe(f){if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),z=300,m=Math.min(i.width,i.height);c.width=c.height=z;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,z,z);try{localStorage.setItem('routine_me',c.toDataURL('image/jpeg',.8))}catch(e){alert('사진이 너무 커요')}render()};i.src=r.result};r.readAsDataURL(f)}
+// Google Sheets sync
+let pt;function push(){if(!S.url)return;clearTimeout(pt);pt=setTimeout(async()=>{try{const o={...S};delete o.url;await fetch(S.url,{method:'POST',body:JSON.stringify(o)});st='✅ 동기화됨 '+new Date().toLocaleTimeString()}catch(e){st='⚠️ 동기화 실패'}if(tab==='set')render()},1500)}
+async function pull(){if(!S.url)return;try{const r=await(await fetch(S.url)).json();if(r&&r.ts>S.ts){const u=S.url;S=r;S.url=u;localStorage.setItem(K,JSON.stringify(S))}st='✅ 불러옴';render()}catch(e){st='⚠️ 연결 실패'}}
+// Alarms (while app is open)
+let fired='';setInterval(()=>{const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),key=today()+t;if(fired===key)return;
+const hs=S.habits.filter(h=>h.t===t&&!(S.done[today()]||[]).includes(h.id));if(!hs.length)return;fired=key;
+hs.forEach(h=>{if(window.Notification&&Notification.permission==='granted'){navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(h.e+' '+h.n,{body:'지금 할 시간이에요!'})):new Notification(h.e+' '+h.n)}else alert(h.e+' '+h.n+' 할 시간이에요!')})},15000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(cur<today()&&0)cur=today();pull()}});
+render();pull();
+</script></body></html>
